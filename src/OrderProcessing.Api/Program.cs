@@ -12,6 +12,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IOrderProcessor, OrderProcessor>();
 builder.Services.AddScoped<IRequestContext, RequestContext>();
 builder.Services.AddSingleton<IStatisticsCollector, StatisticsCollector>();
+builder.Services.AddSingleton<IRandomGenerator, RandomGenerator>();
 
 var app = builder.Build();
 

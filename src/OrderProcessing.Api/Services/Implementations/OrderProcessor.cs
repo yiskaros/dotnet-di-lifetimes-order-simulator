@@ -7,17 +7,22 @@ namespace OrderProcessing.Api.Services.Implementations;
 public sealed class OrderProcessor : IOrderProcessor
 {
     private readonly IRequestContext _requestContext;
+    private readonly IRandomGenerator _randomGenerator;
     private readonly IStatisticsCollector _statisticsCollector;
 
-    public OrderProcessor(IRequestContext requestContext, IStatisticsCollector statisticsCollector)
+    public OrderProcessor(
+        IRequestContext requestContext,
+        IRandomGenerator randomGenerator,
+        IStatisticsCollector statisticsCollector)
     {
         _requestContext = requestContext;
+        _randomGenerator = randomGenerator;
         _statisticsCollector = statisticsCollector;
     }
 
     public async Task<ProcessOrderResponse> ProcessAsync(ProcessOrderRequest request, CancellationToken cancellationToken)
     {
-        var delayMs = Random.Shared.Next(150, 901);
+        var delayMs = _randomGenerator.NextProcessingDelayMilliseconds();
         var stopwatch = Stopwatch.StartNew();
 
         await Task.Delay(delayMs, cancellationToken);
