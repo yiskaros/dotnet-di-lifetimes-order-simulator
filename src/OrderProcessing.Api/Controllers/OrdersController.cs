@@ -9,10 +9,12 @@ namespace OrderProcessing.Api.Controllers;
 public sealed class OrdersController : ControllerBase
 {
     private readonly IOrderProcessor _orderProcessor;
+    private readonly IStatisticsCollector _statisticsCollector;
 
-    public OrdersController(IOrderProcessor orderProcessor)
+    public OrdersController(IOrderProcessor orderProcessor, IStatisticsCollector statisticsCollector)
     {
         _orderProcessor = orderProcessor;
+        _statisticsCollector = statisticsCollector;
     }
 
     [HttpPost("process")]
@@ -30,5 +32,12 @@ public sealed class OrdersController : ControllerBase
 
         var response = await _orderProcessor.ProcessAsync(request, cancellationToken);
         return Ok(response);
+    }
+
+    [HttpGet("stats")]
+    public ActionResult<OrderStatsResponse> GetStats()
+    {
+        var stats = _statisticsCollector.GetCurrentStats();
+        return Ok(stats);
     }
 }
