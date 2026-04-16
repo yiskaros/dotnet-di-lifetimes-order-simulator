@@ -7,10 +7,12 @@ namespace OrderProcessing.Api.Services.Implementations;
 public sealed class OrderProcessor : IOrderProcessor
 {
     private readonly IRequestContext _requestContext;
+    private readonly IStatisticsCollector _statisticsCollector;
 
-    public OrderProcessor(IRequestContext requestContext)
+    public OrderProcessor(IRequestContext requestContext, IStatisticsCollector statisticsCollector)
     {
         _requestContext = requestContext;
+        _statisticsCollector = statisticsCollector;
     }
 
     public async Task<ProcessOrderResponse> ProcessAsync(ProcessOrderRequest request, CancellationToken cancellationToken)
@@ -21,7 +23,9 @@ public sealed class OrderProcessor : IOrderProcessor
         await Task.Delay(delayMs, cancellationToken);
 
         stopwatch.Stop();
-        var elapsedMs = (int)Math.Round(stopwatch.Elapsed.TotalMilliseconds);
+        var elapsed = stopwatch.Elapsed;
+        var elapsedMs = (int)Math.Round(elapsed.TotalMilliseconds);
+        _statisticsCollector.RecordProcessingDuration(elapsed);
 
         return new ProcessOrderResponse
         {

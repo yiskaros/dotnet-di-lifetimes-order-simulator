@@ -11,6 +11,7 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IOrderProcessor, OrderProcessor>();
 builder.Services.AddScoped<IRequestContext, RequestContext>();
+builder.Services.AddSingleton<IStatisticsCollector, StatisticsCollector>();
 
 var app = builder.Build();
 
