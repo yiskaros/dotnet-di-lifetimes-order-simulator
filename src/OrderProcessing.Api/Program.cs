@@ -10,9 +10,18 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IOrderProcessor, OrderProcessor>();
-builder.Services.AddScoped<IRequestContext, RequestContext>();
 builder.Services.AddSingleton<IStatisticsCollector, StatisticsCollector>();
 builder.Services.AddSingleton<IRandomGenerator, RandomGenerator>();
+
+var useWrongRequestContextLifetime = builder.Configuration.GetValue<bool>("BugDemo:UseWrongRequestContextLifetime");
+if (useWrongRequestContextLifetime)
+{
+    builder.Services.AddSingleton<IRequestContext, RequestContext>();
+}
+else
+{
+    builder.Services.AddScoped<IRequestContext, RequestContext>();
+}
 
 var app = builder.Build();
 
